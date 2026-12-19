@@ -67,7 +67,7 @@ main{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(330px,1fr);gap:c
 .summary{display:flex;align-items:start;gap:7px;font-size:14px;padding:15px 0 16px;flex:1;overflow-wrap:anywhere;color:#374739}
 .summary svg{color:#73836d;margin-top:2px}
 .summary b{margin-right:10px;font-weight:500;color:#71796d}
-.summary em{font-style:normal}
+.summary span{display:inline-block;max-width:100%;vertical-align:top}.summary em{font-style:normal}
 .marked{text-decoration:line-through;color:#92988e}
 .cardfoot{border-top:1px solid #efeee6;padding-top:8px}
 .see,.link{font-weight:600;color:var(--forest);min-height:36px}

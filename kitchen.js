@@ -90,7 +90,7 @@ function card(id,book){
    <div class="cardbody">
     <h3>${e(r.title)}</h3>
     <div class="meta">${clock(r)}</div>
-    <div class="summary">${ico('basket',17)}<div><b>要买</b>${names||'无需采购'}</div></div>
+    <div class="summary">${ico('basket',17)}<div>${names?'<b>要买</b>'+names:'无需另买'}</div></div>
     <div class="row cardfoot"><button class="see" data-a="recipe" data-id="${id}">${ico('book',18)}查看做法 ${ico('arrow',17)}</button>
     ${book?`<button class="link small" data-a="toggle" data-id="${id}">${included?'移出菜单':'加入菜单'}</button>`:`<button class="link small" data-a="edit" data-id="${id}">调整食材</button>`}</div>
    </div>
@@ -138,11 +138,11 @@ function show(title,html,wide=false){
 }
 function recipe(id){
   const r=dish(id), buy=items(id), included=menu().includes(id);
-  const ingredients=[...new Map([...r.ingredients,...buy].map(([n,a])=>[n,a]))];
+  const ingredients=[...new Map([...buy,...r.ingredients].map(([n,a])=>[n,a]))];
   const video=r.source?`<a class="source" href="https://www.bilibili.com/video/${r.source[2]}/" rel="noopener noreferrer" target="_blank">${ico('play',20)}B 站原视频 · ${e(r.source[1])} <small>${e(r.source[0])}</small></a>`:'';
   const ref=id==='chicken'?['https://www.cfs.gov.hk/sc_chi/trade_zone/safe_kitchen/Cooking_and_reheating.html','食物安全中心 · 烹煮及翻热']:id==='saury'?['https://www.foodsafety.gov/blog/safe-selection-and-handling-fish-and-shellfish','FoodSafety.gov · 鱼类熟度']:null;
   show(r.title,`
-    <div class="intro">${photo(id)}<div><div class="meta">${clock(r)}</div><p>${e(r.intro)}</p>${video}</div></div>
+    <div class="intro">${photo(id)}<div><div class="meta">${clock(r)}</div><p>${e(r.intro)}</p>${video}${own[id]?`<button class="link" data-a="new" data-id="${id}">${ico('pencil',16)}编辑菜谱</button>`:''}</div></div>
     ${r.note?`<div class="notelet">${e(r.note)}</div>`:''}
     <div class="row subheading"><h3>食材与用量</h3><button class="link" data-a="${included?'edit':'toggle'}" data-id="${id}">${included?'调整待购食材':'加入 '+md(date)+' 菜单'} ${ico('right',15)}</button></div>
     <div class="ingredients">${ingredients.map(([n,a])=>{let shop=buy.some(([k])=>k===n);return `<div><strong>${e(n)}</strong>${shop?`<small>${included&&isBought(id,n)?'已买':'要买'}</small>`:''}<span>${e(a)}</span></div>`}).join('')}</div>
@@ -155,7 +155,7 @@ function recipe(id){
 }
 function plan(){
   show(md(date)+' · 安排菜品',`<form id="planForm">
-    ${Object.entries(cookbook()).map(([id,r])=>`<label class="option"><input type="checkbox" name="dish" value="${id}" ${menu().includes(id)?'checked':''}>${photo(id)}<div><b>${e(r.title)}</b><small>${e(r.time)} · 采购 ${items(id).length} 样</small></div><i>${ico('check')}</i></label>`).join('')}
+    ${Object.entries(cookbook()).map(([id,r])=>`<label class="option"><input type="checkbox" name="dish" value="${id}" ${menu().includes(id)?'checked':''}>${photo(id,0,'')}<div><b>${e(r.title)}</b><small>${e(r.time)} · 采购 ${items(id).length} 样</small></div><i>${ico('check')}</i></label>`).join('')}
     <div class="row actions"><button class="link" type="button" data-a="new">${ico('plus')}新建菜谱</button><button class="green">保存菜单</button></div></form>`);
 }
 function toggle(id){
@@ -164,14 +164,22 @@ function toggle(id){
   save();render();modal.close();
   toast((had?'已移出':'已加入')+md(date)+'菜单');
 }
-function newRecipe(){
-  show('添加到 '+md(date)+' 的菜单',`<form id="newForm" class="vform">
+function newRecipe(id=''){
+  const r=own[id];
+  show(r?'编辑菜谱':'添加到 '+md(date)+' 的菜单',`<form id="newForm" data-id="${id}" class="vform">
   <label>菜名<input required maxlength="20" name="title" placeholder="如，番茄烩牛肉"></label>
   <label>烹饪时间（分钟）<input type="number" min="1" max="1440" name="time" value="30" required></label>
   <label>需要买的食材 <small>每行一样，名称和用量用空格隔开</small><textarea name="buy" rows="3" maxlength="800" placeholder="番茄 2 个&#10;洋葱 1 个"></textarea></label>
   <label>家里已有的食材<textarea name="home" rows="2" maxlength="800" placeholder="牛肉 300 克"></textarea></label>
   <label>做法 <small>每行一步，可暂时留空</small><textarea name="method" rows="4" maxlength="3000"></textarea></label>
-  <p class="muted">自建菜谱仅保存在当前浏览器。</p><button class="green">保存并加入菜单</button></form>`);
+  <p class="muted">自建菜谱仅保存在当前浏览器。</p><button class="green">${r?'保存菜谱':'保存并加入菜单'}</button></form>`);
+  if(r){
+    const fields=$('#newForm').elements;
+    fields.title.value=r.title;
+    fields.time.value=parseInt(r.time,10);
+    for(const k of ['buy','home'])fields[k].value=r.ingredients.filter(x=>Boolean(x[2])===(k==='buy')).map(([n,q])=>n+' '+q).join('\n');
+    fields.method.value=r.steps.filter(x=>x[1]!=='暂未填写').map(x=>x[1]).join('\n');
+  }
 }
 function edit(id){
   let a=items(id),all=[...a,...dish(id).ingredients.filter(([n])=>!a.some(([name])=>name===n))];
@@ -203,7 +211,7 @@ document.addEventListener('click',ev=>{
     case 'recipe':recipe(id);break;
     case 'close':modal.close();break;
     case 'toggle':toggle(id);break;
-    case 'new':newRecipe();break;
+    case 'new':newRecipe(id);break;
     case 'copy':copyList();break;
     case 'more':
       $('#more').insertAdjacentHTML('beforeend','<div><input aria-label="新增食材" maxlength="24" placeholder="食材名称"><input aria-label="新增用量" maxlength="25" placeholder="用量"></div>');
@@ -247,7 +255,7 @@ modal.addEventListener('submit',ev=>{
   }else if(form.id==='newForm'){
     const title=f.get('title').trim();
     if(!title){form.elements.title.focus();return}
-    const id='r'+Date.now();
+    const id=form.dataset.id||'r'+Date.now();
     const lines=k=>f.get(k).split(/\n/).map(x=>x.trim()).filter(Boolean);
     const ingredients=new Map();
     for(const k of ['home','buy'])for(const line of lines(k)){
@@ -255,9 +263,9 @@ modal.addEventListener('submit',ev=>{
     }
     const steps=lines('method').map((x,i)=>['步骤 '+(i+1),x]);
     own[id]={title,kind:'家常菜',intro:title,time:f.get('time')+' 分钟',ingredients:[...ingredients.values()],steps:steps.length?steps:[['做法','暂未填写']]};
-    menus[date]=[...menu(),id];
+    if(!form.dataset.id)menus[date]=[...menu(),id];
   }
-  save();modal.close();render();if(stored)toast('已保存到 '+md(date));
+  save();modal.close();render();if(stored)toast(form.id==='newForm'&&form.dataset.id?'菜谱已更新':'已保存到 '+md(date));
 });
 render();
 
