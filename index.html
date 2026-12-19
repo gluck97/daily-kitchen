@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f3">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="把每日菜单、图解做法和按菜分好的买菜清单放在一起。">
+  <title>一日食单 · 每日菜单和买菜清单</title>
+  <link rel="icon" href="orange.svg">
+  <link rel="stylesheet" href="kitchen.css">
+  <script defer src="recipes.js"></script>
+  <script defer src="kitchen.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a href="./" class="brand"><img src="orange.svg" width="44" height="44" alt="">一日食单</a>
+      <nav aria-label="主要功能">
+        <button data-a="menu" id="menuTab">每日菜单</button>
+        <button data-a="book" id="bookTab">菜谱集</button>
+      </nav>
+      <button class="basket" data-a="shop" id="shopTab">买菜清单</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="mainPane" aria-label="每日菜单">
+      <div id="top"></div>
+      <div id="cards"></div>
+    </section>
+    <aside id="list" aria-label="买菜清单" tabindex="-1"></aside>
+  </main>
+  <footer class="wrap" id="foot"></footer>
+  <dialog id="page" aria-labelledby="modalTitle"></dialog>
+  <div id="status" role="status" aria-live="polite"></div>
+  <noscript>请启用 JavaScript 查看图解食谱和买菜清单。</noscript>
+</body>
+</html>
