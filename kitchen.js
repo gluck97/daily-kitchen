@@ -112,6 +112,21 @@ function shop(){
     ${!menu().length?`<button class="green copy" data-a="plan">${ico('plus')}安排菜品</button>`:''}
    </div>`;
 }
+function sharedPrep(){
+  const ids=menu();
+  if (view!=='menu'||!ids.includes('mash')||!ids.includes('tomato')) return '';
+  const steamEgg=ids.includes('custard');
+  return `<details class="prep">
+    <summary><span>${ico('clock',18)}${steamEgg?'三道菜一起做':'两道牛肉菜一起做'} · 约 45 分钟</span>${ico('down',17)}</summary>
+    <p><strong>先备好</strong>　瘦牛肉共 150 克，土豆 1 个，熟番茄 1 个，生米 70 克${steamEgg?'，鸡蛋 1 个，虾仁 4 只，胡萝卜 2 片（可省）':''}。</p>
+    <ol>
+      <li><b>先蒸土豆。</b>土豆切小块${steamEgg?'，和胡萝卜片一起上锅蒸':''}。利用这段时间把番茄去皮切丁。</li>
+      <li><b>牛肉只炒一次。</b>把 150 克瘦牛肉剁细，少油炒至全熟，先别调味。平分成两份，分别留给烩饭和土豆泥。</li>
+      <li><b>开始烩饭。</b>原锅熬番茄，加入生米和热水慢煮。土豆蒸软后取出压泥，盖好保温。${steamEgg?'蒸锅接着蒸蛋，快凝固时加煮熟的虾仁，再蒸至蛋液完全凝固。':''}</li>
+      <li><b>临上桌再浇汁。</b>米饭煮软后拌入一份牛肉末，重新煮透。另一份牛肉末加水和少许生抽煨热，淋在土豆泥上。${steamEgg?'茶碗蒸点上胡萝卜花。':''}</li>
+    </ol>
+  </details>`;
+}
 function render(){
   const book=view==='book',cart=view==='shop';
   document.body.dataset.view=view;
@@ -124,7 +139,7 @@ function render(){
   const heading=book?'我的菜谱':date===today()?'今日菜单':md(date)+'菜单';
   $('#top').innerHTML=(book?`<div class="book-date">${datePicker()}<button class="link" data-a="menu">为 ${md(date)} 选菜 ${ico('right',16)}</button></div>`:calendar())+
    `<div class="row heading"><h1>${heading}${ico('shine',23)}</h1>
-   <button class="action" data-a="${book?'new':'plan'}">${ico('plus',17)}${book?'新建菜谱':'安排菜品'}</button></div>`;
+   <button class="action" data-a="${book?'new':'plan'}">${ico('plus',17)}${book?'新建菜谱':'安排菜品'}</button></div>${sharedPrep()}`;
   const shown=book?Object.keys(cookbook()):menu();
   $('#cards').innerHTML=shown.length?shown.map(id=>card(id,book)).join(''):`<div class="empty">${ico('dish',50)}<h3>这天还没选菜</h3><button data-a="plan" class="green">从菜谱中挑选</button></div>`;
   $('#list').innerHTML=shop();
